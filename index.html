@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Password Is the Secret</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171717;
+      --muted: #62666f;
+      --line: #d7d9de;
+      --paper: #f7f4ee;
+      --panel: #ffffff;
+      --field: #fbfaf7;
+      --blue: #155eef;
+      --green: #19745a;
+      --amber: #b45309;
+      --red: #b42318;
+      --charcoal: #252a31;
+      --teal: #00858a;
+      --shadow: 0 18px 45px rgba(23, 23, 23, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(21, 94, 239, 0.07) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(21, 94, 239, 0.05) 1px, transparent 1px),
+        var(--paper);
+      background-size: 34px 34px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 40px;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      border-color: #9da4b3;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .hero {
+      min-height: 250px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(310px, 0.9fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 26px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(2.45rem, 6vw, 5.6rem);
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .lede {
+      max-width: 700px;
+      margin: 18px 0 0;
+      color: #3f444d;
+      font-size: 1.04rem;
+      line-height: 1.6;
+    }
+
+    .blueprint {
+      position: relative;
+      overflow: hidden;
+      min-height: 250px;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 16px 16px, rgba(21, 94, 239, 0.2) 2px, transparent 3px),
+        linear-gradient(145deg, #edf4ff, #fffaf1);
+      box-shadow: var(--shadow);
+    }
+
+    .lock-diagram {
+      position: absolute;
+      inset: 22px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      place-items: center;
+    }
+
+    .lock-body {
+      position: relative;
+      width: min(220px, 72%);
+      aspect-ratio: 1.22;
+      border: 3px solid var(--charcoal);
+      border-radius: 8px;
+      background: linear-gradient(145deg, #ffffff 0%, #e9efff 100%);
+      box-shadow: 11px 11px 0 rgba(37, 42, 49, 0.08);
+    }
+
+    .lock-body::before {
+      content: "";
+      position: absolute;
+      left: 21%;
+      right: 21%;
+      bottom: 80%;
+      height: 86px;
+      border: 14px solid var(--charcoal);
+      border-bottom: 0;
+      border-radius: 70px 70px 0 0;
+    }
+
+    .keyhole {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--charcoal);
+      transform: translateX(-50%);
+    }
+
+    .keyhole::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 18px;
+      width: 10px;
+      height: 34px;
+      background: var(--charcoal);
+      border-radius: 6px;
+    }
+
+    .formula {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(37, 42, 49, 0.2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--charcoal);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.88fr) minmax(0, 1.12fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 32px rgba(23, 23, 23, 0.07);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .panel-note {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.87rem;
+      line-height: 1.45;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: #30343b;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #c8ccd4;
+      border-radius: 8px;
+      background: var(--field);
+      color: var(--ink);
+      padding: 10px 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .icon-button {
+      width: 44px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .primary {
+      padding: 0 16px;
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .secondary {
+      padding: 0 14px;
+      font-weight: 750;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meter {
+      display: grid;
+      gap: 8px;
+    }
+
+    .meter-bar {
+      overflow: hidden;
+      height: 11px;
+      border-radius: 999px;
+      background: #e8e9ed;
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--red);
+      transition: width 180ms ease, background 180ms ease;
+    }
+
+    .meter-text {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 86px;
+      padding: 12px;
+      border: 1px solid #dde0e6;
+      border-radius: 8px;
+      background: #fbfbfc;
+    }
+
+    .stat b {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--ink);
+      font-size: 1.04rem;
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .step {
+      min-height: 140px;
+      padding: 13px;
+      border: 1px solid #dfe3ea;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .step h3 {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.45;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    .code {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      color: #20242b;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .hash-stream {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 5px;
+      margin: 14px 0 2px;
+    }
+
+    .hash-cell {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      border: 1px solid rgba(23, 23, 23, 0.08);
+      background: #d9dee8;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .diff-card {
+      min-height: 118px;
+      padding: 12px;
+      border: 1px solid #dfe3ea;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .diff-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.86rem;
+    }
+
+    .attacker {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.84fr) minmax(0, 1.16fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .attacker-status {
+      border: 1px solid #dfe3ea;
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #2445a7;
+      font-size: 0.78rem;
+      font-weight: 850;
+    }
+
+    .guess-log {
+      height: 230px;
+      overflow: auto;
+      border: 1px solid #dfe3ea;
+      border-radius: 8px;
+      background: #101820;
+      color: #d8f3dc;
+      padding: 12px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    .guess-log div {
+      overflow-wrap: anywhere;
+    }
+
+    .public-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .public-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #39404a;
+      font-size: 0.86rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      flex: 0 0 auto;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .tabs {
+      display: inline-flex;
+      border: 1px solid #cdd2dc;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .tab {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .tab.active {
+      background: var(--charcoal);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 5;
+      max-width: min(420px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border: 1px solid #badbcc;
+      border-radius: 8px;
+      background: #f0fff7;
+      color: #13533f;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 920px) {
+      .hero,
+      .grid,
+      .attacker {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        min-height: 24px;
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .hero-copy {
+        padding: 10px 0;
+      }
+
+      .blueprint {
+        min-height: 260px;
+      }
+
+      .lock-diagram {
+        inset: 16px;
+      }
+
+      .lock-body {
+        width: min(178px, 58%);
+      }
+
+      .lock-body::before {
+        height: 66px;
+        border-width: 11px;
+      }
+
+      .stat-grid,
+      .compare {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .hash-stream {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Public algorithm. Private secret.</p>
+        <h1 id="page-title">The Password Is the Secret</h1>
+        <p class="lede">A real browser-only lab for seeing one-way password hashing in motion. The attacker can know the algorithm, the salt, and the stored hash. They still have to guess the password.</p>
+      </div>
+      <div class="blueprint" aria-label="Blueprint lock illustration">
+        <div class="lock-diagram">
+          <div class="lock-body" aria-hidden="true">
+            <div class="keyhole"></div>
+          </div>
+          <div class="formula">
+            stored_hash = PBKDF2(password, salt, cost)<br>
+            login = compare(stored_hash, new_hash)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Password Lab</h2>
+            <p class="panel-note">Your input stays in this page. The hash is computed with Web Crypto in your browser.</p>
+          </div>
+        </div>
+        <div class="panel-body stack">
+          <label>
+            Password
+            <div class="input-row">
+              <input id="passwordInput" type="password" autocomplete="off" spellcheck="false" value="correct horse battery staple">
+              <button id="togglePassword" class="icon-button" type="button" title="Show password" aria-label="Show password">◉</button>
+            </div>
+          </label>
+
+          <div class="meter" aria-live="polite">
+            <div class="meter-bar"><div id="strengthFill" class="meter-fill"></div></div>
+            <div class="meter-text">
+              <span id="strengthLabel">Measuring</span>
+              <span id="searchSpace">0 guesses</span>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <b>Length</b>
+              <span id="lengthStat">0</span>
+            </div>
+            <div class="stat">
+              <b>Character Pool</b>
+              <span id="poolStat">0</span>
+            </div>
+            <div class="stat">
+              <b>PBKDF2 Cost</b>
+              <span id="costStat">100,000</span>
+            </div>
+            <div class="stat">
+              <b>Demo Guess Budget</b>
+              <span id="budgetStat">0</span>
+            </div>
+          </div>
+
+          <label>
+            Deliberate slowness
+            <input id="roundsInput" type="range" min="1000" max="200000" step="1000" value="100000">
+          </label>
+
+          <div class="button-row">
+            <button id="newSalt" class="secondary" type="button">New Salt</button>
+            <button id="copyHash" class="secondary" type="button">Copy Stored Hash</button>
+          </div>
+
+          <div>
+            <p class="small">What the attacker may know:</p>
+            <div class="public-list">
+              <div class="public-item"><span class="dot"></span><span>SHA-256 and PBKDF2 are public algorithms.</span></div>
+              <div class="public-item"><span class="dot"></span><span>The salt can be stored next to the hash.</span></div>
+              <div class="public-item"><span class="dot"></span><span>The stored hash is not the password.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">One-Way Pipeline</h2>
+              <p class="panel-note">Easy to compute forward. Hard to reverse except by guessing.</p>
+            </div>
+            <div class="tabs" role="group" aria-label="Hash output view">
+              <button id="viewShort" class="tab active" type="button">Short</button>
+              <button id="viewFull" class="tab" type="button">Full</button>
+            </div>
+          </div>
+          <div class="panel-body stack">
+            <div class="pipeline">
+              <div class="step">
+                <h3>Password</h3>
+                <p>The secret goes into the function. A login system can check it later without storing the original text.</p>
+                <code id="passwordPreview" class="code"></code>
+              </div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="step">
+                <h3>Salt + Cost</h3>
+                <p>The salt makes equal passwords store differently. The cost makes every guess slower.</p>
+                <code id="saltPreview" class="code"></code>
+              </div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="step">
+                <h3>Stored Hash</h3>
+                <p>This is safe to store because it does not contain a reversible copy of the password.</p>
+                <code id="hashPreview" class="code"></code>
+              </div>
+            </div>
+            <div id="hashStream" class="hash-stream" aria-label="Visual hash fingerprint"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Avalanche Effect</h2>
+              <p class="panel-note">Change one character and the output becomes unrelated.</p>
+            </div>
+          </div>
+          <div class="panel-body compare">
+            <div class="diff-card">
+              <h3>Current password</h3>
+              <code id="currentHash" class="code"></code>
+            </div>
+            <div class="diff-card">
+              <h3>One-character change</h3>
+              <code id="mutatedHash" class="code"></code>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Attacker Mode</h2>
+              <p class="panel-note">The attacker gets the public recipe and tries guesses against the stored hash.</p>
+            </div>
+          </div>
+          <div class="panel-body attacker">
+            <div class="attacker-status stack">
+              <span id="attackBadge" class="status-badge">Ready</span>
+              <p id="attackSummary" class="small">Run the attacker to test common passwords and simple variants. Strong secrets survive this tiny demo budget because the only route back is guessing.</p>
+              <div class="button-row">
+                <button id="runAttack" class="primary" type="button">Run Attacker</button>
+                <button id="stopAttack" class="secondary" type="button" disabled>Stop</button>
+              </div>
+            </div>
+            <div id="guessLog" class="guess-log" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const state = {
+      salt: crypto.getRandomValues(new Uint8Array(16)),
+      view: "short",
+      hashHex: "",
+      shaHex: "",
+      mutatedHex: "",
+      attackAbort: false,
+      renderToken: 0
+    };
+
+    const els = {
+      password: document.getElementById("passwordInput"),
+      toggle: document.getElementById("togglePassword"),
+      rounds: document.getElementById("roundsInput"),
+      newSalt: document.getElementById("newSalt"),
+      copyHash: document.getElementById("copyHash"),
+      lengthStat: document.getElementById("lengthStat"),
+      poolStat: document.getElementById("poolStat"),
+      costStat: document.getElementById("costStat"),
+      budgetStat: document.getElementById("budgetStat"),
+      strengthFill: document.getElementById("strengthFill"),
+      strengthLabel: document.getElementById("strengthLabel"),
+      searchSpace: document.getElementById("searchSpace"),
+      passwordPreview: document.getElementById("passwordPreview"),
+      saltPreview: document.getElementById("saltPreview"),
+      hashPreview: document.getElementById("hashPreview"),
+      hashStream: document.getElementById("hashStream"),
+      currentHash: document.getElementById("currentHash"),
+      mutatedHash: document.getElementById("mutatedHash"),
+      viewShort: document.getElementById("viewShort"),
+      viewFull: document.getElementById("viewFull"),
+      runAttack: document.getElementById("runAttack"),
+      stopAttack: document.getElementById("stopAttack"),
+      attackBadge: document.getElementById("attackBadge"),
+      attackSummary: document.getElementById("attackSummary"),
+      guessLog: document.getElementById("guessLog"),
+      toast: document.getElementById("toast")
+    };
+
+    const commonGuesses = [
+      "password", "password1", "password123", "123456", "123456789", "qwerty",
+      "letmein", "welcome", "admin", "iloveyou", "monkey", "dragon", "football",
+      "baseball", "sunshine", "princess", "trustno1", "abc123", "111111",
+      "linkedin",
+      "security", "opensesame", "secret", "s3cret", "summer2026", "winter2026"
+    ];
+
+    const encoder = new TextEncoder();
+
+    function bytesToHex(bytes) {
+      return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function hexToHue(pair, index) {
+      const value = parseInt(pair, 16);
+      return (value * 1.35 + index * 17) % 360;
+    }
+
+    async function sha256Hex(text) {
+      const digest = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+      return bytesToHex(new Uint8Array(digest));
+    }
+
+    async function deriveHash(password, salt, rounds) {
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits(
+        {
+          name: "PBKDF2",
+          hash: "SHA-256",
+          salt,
+          iterations: rounds
+        },
+        keyMaterial,
+        256
+      );
+      return bytesToHex(new Uint8Array(bits));
+    }
+
+    function mutatePassword(value) {
+      if (!value) return "a";
+      const last = value[value.length - 1];
+      const replacement = last === "a" ? "b" : "a";
+      return value.slice(0, -1) + replacement;
+    }
+
+    function estimatePool(password) {
+      let pool = 0;
+      if (/[a-z]/.test(password)) pool += 26;
+      if (/[A-Z]/.test(password)) pool += 26;
+      if (/[0-9]/.test(password)) pool += 10;
+      if (/[^a-zA-Z0-9]/.test(password)) pool += 33;
+      return pool || 1;
+    }
+
+    function formatLarge(num) {
+      if (!Number.isFinite(num)) return "astronomical";
+      if (num < 1000) return Math.round(num).toLocaleString();
+      const units = ["", "thousand", "million", "billion", "trillion", "quadrillion"];
+      let value = num;
+      let unit = 0;
+      while (value >= 1000 && unit < units.length - 1) {
+        value /= 1000;
+        unit += 1;
+      }
+      if (value >= 1000) {
+        return `about 10^${Math.floor(Math.log10(num))}`;
+      }
+      return `${value.toFixed(value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${units[unit]}`;
+    }
+
+    function entropyBits(password) {
+      const pool = estimatePool(password);
+      const roughBits = Math.log2(pool) * password.length;
+      const lower = password.toLowerCase();
+      if (!password) return 0;
+      if (commonGuesses.includes(lower)) return Math.min(roughBits, 18);
+      if (/(password|qwerty|letmein|welcome|admin|secret|iloveyou)/.test(lower)) return Math.min(roughBits, 24);
+      if (/^(.)\1+$/.test(password)) return Math.min(roughBits, 16);
+      if (/^(123456789|123456|abcdef|abc123)/.test(lower)) return Math.min(roughBits, 22);
+      return roughBits;
+    }
+
+    function strengthFromBits(bits) {
+      if (bits < 28) return { label: "Very guessable", color: "var(--red)", pct: 18 };
+      if (bits < 45) return { label: "Weak against offline guessing", color: "var(--amber)", pct: 38 };
+      if (bits < 65) return { label: "Reasonable", color: "var(--teal)", pct: 62 };
+      if (bits < 90) return { label: "Strong", color: "var(--green)", pct: 82 };
+      return { label: "Very strong", color: "var(--green)", pct: 100 };
+    }
+
+    function displayHash(hex) {
+      if (state.view === "full") return hex;
+      return `${hex.slice(0, 24)}...${hex.slice(-12)}`;
+    }
+
+    function updateStrength(password) {
+      const pool = estimatePool(password);
+      const roughBits = Math.log2(pool) * password.length;
+      const bits = entropyBits(password);
+      const strength = strengthFromBits(bits);
+      const guesses = password.length ? Math.pow(pool, password.length) : 0;
+      const patternShortcut = password.length && bits < roughBits - 10;
+      els.lengthStat.textContent = `${password.length} characters`;
+      els.poolStat.textContent = `${pool} symbols`;
+      els.searchSpace.textContent = password.length
+        ? patternShortcut ? "common-pattern shortcut" : `${formatLarge(guesses)} possible guesses`
+        : "No secret yet";
+      els.strengthLabel.textContent = `${strength.label} · about ${Math.max(0, Math.round(bits))} bits`;
+      els.strengthFill.style.width = `${strength.pct}%`;
+      els.strengthFill.style.background = strength.color;
+    }
+
+    function renderHashStream(hex) {
+      els.hashStream.innerHTML = "";
+      const pairs = hex.match(/.{1,2}/g) || [];
+      pairs.slice(0, 64).forEach((pair, index) => {
+        const cell = document.createElement("span");
+        cell.className = "hash-cell";
+        const hue = hexToHue(pair, index);
+        const value = parseInt(pair, 16);
+        cell.style.background = `hsl(${hue} 72% ${42 + (value % 34)}%)`;
+        els.hashStream.appendChild(cell);
+      });
+    }
+
+    function setAttackState(status, summary, running) {
+      els.attackBadge.textContent = status;
+      els.attackSummary.textContent = summary;
+      els.runAttack.disabled = running;
+      els.stopAttack.disabled = !running;
+    }
+
+    function logGuess(text) {
+      const row = document.createElement("div");
+      row.textContent = text;
+      els.guessLog.appendChild(row);
+      els.guessLog.scrollTop = els.guessLog.scrollHeight;
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      window.clearTimeout(showToast.timeout);
+      showToast.timeout = window.setTimeout(() => els.toast.classList.remove("show"), 2100);
+    }
+
+    function attackCandidates(password) {
+      const pieces = new Set(commonGuesses);
+      const words = password.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      words.forEach((word) => {
+        if (word.length >= 4) {
+          pieces.add(word);
+          pieces.add(`${word}123`);
+          pieces.add(`${word}2026`);
+          pieces.add(`${word}!`);
+        }
+      });
+      commonGuesses.forEach((guess) => {
+        pieces.add(`${guess}!`);
+        pieces.add(`${guess}2026`);
+      });
+      return [...pieces].slice(0, 90);
+    }
+
+    async function render() {
+      const token = ++state.renderToken;
+      const password = els.password.value;
+      const rounds = Number(els.rounds.value);
+      els.costStat.textContent = rounds.toLocaleString();
+      els.budgetStat.textContent = `${attackCandidates(password).length.toLocaleString()} guesses`;
+      updateStrength(password);
+
+      const masked = password ? "•".repeat(Math.min(password.length, 30)) : "(empty)";
+      els.passwordPreview.textContent = `${masked}${password.length > 30 ? "..." : ""}`;
+      els.saltPreview.textContent = `${bytesToHex(state.salt)}\niterations=${rounds.toLocaleString()}`;
+      els.hashPreview.textContent = "computing...";
+      els.currentHash.textContent = "computing...";
+      els.mutatedHash.textContent = "computing...";
+
+      const [sha, pbkdf, mutated] = await Promise.all([
+        sha256Hex(password),
+        deriveHash(password, state.salt, rounds),
+        deriveHash(mutatePassword(password), state.salt, rounds)
+      ]);
+
+      if (token !== state.renderToken) return;
+      state.shaHex = sha;
+      state.hashHex = pbkdf;
+      state.mutatedHex = mutated;
+      els.hashPreview.textContent = displayHash(pbkdf);
+      els.currentHash.textContent = displayHash(pbkdf);
+      els.mutatedHash.textContent = displayHash(mutated);
+      renderHashStream(pbkdf);
+    }
+
+    async function runAttack() {
+      state.attackAbort = false;
+      const password = els.password.value;
+      const rounds = Number(els.rounds.value);
+      const target = state.hashHex || await deriveHash(password, state.salt, rounds);
+      const candidates = attackCandidates(password);
+      els.guessLog.innerHTML = "";
+      setAttackState("Running", "Trying common passwords with the same public salt, cost, and algorithm.", true);
+      logGuess(`target hash: ${displayHash(target)}`);
+      logGuess(`known salt:  ${bytesToHex(state.salt)}`);
+      logGuess("");
+
+      for (let index = 0; index < candidates.length; index += 1) {
+        if (state.attackAbort) {
+          setAttackState("Stopped", "The attack was stopped before the guess budget was exhausted.", false);
+          logGuess("");
+          logGuess("stopped by user");
+          return;
+        }
+
+        const guess = candidates[index];
+        const guessedHash = await deriveHash(guess, state.salt, rounds);
+        const match = guessedHash === target;
+        logGuess(`${String(index + 1).padStart(2, "0")}  ${guess.padEnd(30, " ")} ${match ? "MATCH" : "no"}`);
+
+        if (match) {
+          setAttackState("Cracked", `Found "${guess}" after ${index + 1} guesses. Public math did not fail; the password was guessable.`, false);
+          return;
+        }
+
+        await sleep(24);
+      }
+
+      setAttackState("Not cracked", `The demo budget tried ${candidates.length} guesses and failed. The attacker would need a much larger search.`, false);
+      logGuess("");
+      logGuess("budget exhausted; password not found");
+    }
+
+    function setView(view) {
+      state.view = view;
+      els.viewShort.classList.toggle("active", view === "short");
+      els.viewFull.classList.toggle("active", view === "full");
+      els.hashPreview.textContent = displayHash(state.hashHex);
+      els.currentHash.textContent = displayHash(state.hashHex);
+      els.mutatedHash.textContent = displayHash(state.mutatedHex);
+    }
+
+    els.password.addEventListener("input", () => {
+      state.attackAbort = true;
+      setAttackState("Ready", "Run the attacker to test common passwords and simple variants. Strong secrets survive this tiny demo budget because the only route back is guessing.", false);
+      render();
+    });
+
+    els.rounds.addEventListener("input", () => {
+      state.attackAbort = true;
+      setAttackState("Ready", "Changing the cost changes the stored hash and the effort needed per guess.", false);
+      render();
+    });
+
+    els.newSalt.addEventListener("click", () => {
+      state.salt = crypto.getRandomValues(new Uint8Array(16));
+      state.attackAbort = true;
+      setAttackState("Ready", "A new salt changes the stored hash even when the password stays the same.", false);
+      render();
+    });
+
+    els.toggle.addEventListener("click", () => {
+      const showing = els.password.type === "text";
+      els.password.type = showing ? "password" : "text";
+      els.toggle.textContent = showing ? "◉" : "◎";
+      els.toggle.title = showing ? "Show password" : "Hide password";
+      els.toggle.setAttribute("aria-label", els.toggle.title);
+    });
+
+    els.copyHash.addEventListener("click", async () => {
+      const payload = `pbkdf2_sha256$${Number(els.rounds.value)}$${bytesToHex(state.salt)}$${state.hashHex}`;
+      try {
+        await navigator.clipboard.writeText(payload);
+        showToast("Stored hash copied.");
+      } catch {
+        showToast("Clipboard unavailable in this browser.");
+      }
+    });
+
+    els.viewShort.addEventListener("click", () => setView("short"));
+    els.viewFull.addEventListener("click", () => setView("full"));
+    els.runAttack.addEventListener("click", runAttack);
+    els.stopAttack.addEventListener("click", () => {
+      state.attackAbort = true;
+    });
+
+    render();
+  </script>
+</body>
+</html>
