@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Password Is the Secret</title>
+  <title>What Happens to Your Password?</title>
   <style>
     :root {
       color-scheme: light;
@@ -433,6 +433,55 @@
       align-items: stretch;
     }
 
+    .attack-panel {
+      border-color: #e3a7a2;
+      box-shadow: 0 14px 36px rgba(180, 35, 24, 0.12);
+    }
+
+    .attack-panel > .panel-header {
+      border-bottom-color: #e3a7a2;
+      background: #fff1f0;
+    }
+
+    .attack-panel .attacker-status {
+      border-color: #ecc4c0;
+      background: #fffafa;
+    }
+
+    .breach-record {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid #ecc4c0;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .record-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+
+    .record-row span {
+      color: var(--red);
+      font-size: 0.72rem;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .record-row code {
+      overflow-wrap: anywhere;
+      color: #4d2420;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .attack-panel .dot {
+      background: var(--red);
+    }
+
     .attacker-status {
       border: 1px solid #dfe3ea;
       border-radius: 8px;
@@ -550,6 +599,26 @@
         grid-template-columns: 1fr;
       }
 
+      .grid > .stack {
+        display: contents;
+      }
+
+      .password-panel {
+        order: 1;
+      }
+
+      .pipeline-panel {
+        order: 2;
+      }
+
+      .attack-panel {
+        order: 3;
+      }
+
+      .avalanche-panel {
+        order: 4;
+      }
+
       .hero {
         min-height: auto;
       }
@@ -611,9 +680,9 @@
   <main class="app">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow">Public algorithm. Private secret.</p>
-        <h1 id="page-title">The Password Is the Secret</h1>
-        <p class="lede">A real browser-only lab for seeing one-way password hashing in motion. The attacker can know the algorithm, the salt, and the stored hash. They still have to guess the password.</p>
+        <p class="eyebrow">Passwords are hashed, not encrypted.</p>
+        <h1 id="page-title">What Happens to Your Password?</h1>
+        <p class="lede">Follow a password through signup and login. A responsible service stores a unique salt and a one-way derived hash, then verifies future attempts by running the same computation again.</p>
       </div>
       <div class="blueprint" aria-label="Blueprint lock illustration">
         <div class="lock-diagram">
@@ -629,7 +698,8 @@
     </section>
 
     <section class="grid">
-      <div class="panel">
+      <div class="stack left-column">
+        <div class="panel password-panel">
         <div class="panel-header">
           <div>
             <h2 class="panel-title">Password Lab</h2>
@@ -681,20 +751,31 @@
             <button id="newSalt" class="secondary" type="button">New Salt</button>
             <button id="copyHash" class="secondary" type="button">Copy Stored Hash</button>
           </div>
+        </div>
+      </div>
 
-          <div>
-            <p class="small">What the attacker may know:</p>
-            <div class="public-list">
-              <div class="public-item"><span class="dot"></span><span>SHA-256 and PBKDF2 are public algorithms.</span></div>
-              <div class="public-item"><span class="dot"></span><span>The salt can be stored next to the hash.</span></div>
-              <div class="public-item"><span class="dot"></span><span>The stored hash is not the password.</span></div>
+        <div class="panel avalanche-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Avalanche Effect</h2>
+              <p class="panel-note">Change one character and the output becomes unrelated.</p>
+            </div>
+          </div>
+          <div class="panel-body compare">
+            <div class="diff-card">
+              <h3>Current password</h3>
+              <code id="currentHash" class="code"></code>
+            </div>
+            <div class="diff-card">
+              <h3>One-character change</h3>
+              <code id="mutatedHash" class="code"></code>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="stack">
-        <div class="panel">
+      <div class="stack right-column">
+        <div class="panel pipeline-panel">
           <div class="panel-header">
             <div>
               <h2 class="panel-title">One-Way Pipeline</h2>
@@ -729,44 +810,40 @@
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel attack-panel">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title">Avalanche Effect</h2>
-              <p class="panel-note">Change one character and the output becomes unrelated.</p>
-            </div>
-          </div>
-          <div class="panel-body compare">
-            <div class="diff-card">
-              <h3>Current password</h3>
-              <code id="currentHash" class="code"></code>
-            </div>
-            <div class="diff-card">
-              <h3>One-character change</h3>
-              <code id="mutatedHash" class="code"></code>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Attacker Mode</h2>
-              <p class="panel-note">The attacker gets the public recipe and tries guesses against the stored hash.</p>
+              <h2 class="panel-title">Stolen Database Attack</h2>
+              <p class="panel-note">The attacker steals the stored record, then tests password guesses against it.</p>
             </div>
           </div>
           <div class="panel-body attacker">
             <div class="attacker-status stack">
               <span id="attackBadge" class="status-badge">Ready</span>
               <p id="attackSummary" class="small">Run the attacker to test common passwords and simple variants. Strong secrets survive this tiny demo budget because the only route back is guessing.</p>
+              <div class="breach-record" aria-label="Stolen database record">
+                <div class="record-row"><span>Salt</span><code id="stolenSalt"></code></div>
+                <div class="record-row"><span>Cost</span><code id="stolenCost"></code></div>
+                <div class="record-row"><span>Hash</span><code id="stolenHash"></code></div>
+              </div>
+              <div>
+                <p class="small">What the stolen record may reveal:</p>
+                <div class="public-list">
+                  <div class="public-item"><span class="dot"></span><span>The PBKDF2-HMAC-SHA-256 recipe and cost.</span></div>
+                  <div class="public-item"><span class="dot"></span><span>The unique salt stored with the hash.</span></div>
+                  <div class="public-item"><span class="dot"></span><span>The derived hash, but not the original password.</span></div>
+                </div>
+              </div>
               <div class="button-row">
-                <button id="runAttack" class="primary" type="button">Run Attacker</button>
+                <button id="runAttack" class="primary" type="button">Try to Crack This Password</button>
                 <button id="stopAttack" class="secondary" type="button" disabled>Stop</button>
               </div>
             </div>
             <div id="guessLog" class="guess-log" aria-live="polite"></div>
           </div>
         </div>
+
+
       </div>
     </section>
   </main>
@@ -809,6 +886,9 @@
       stopAttack: document.getElementById("stopAttack"),
       attackBadge: document.getElementById("attackBadge"),
       attackSummary: document.getElementById("attackSummary"),
+      stolenSalt: document.getElementById("stolenSalt"),
+      stolenCost: document.getElementById("stolenCost"),
+      stolenHash: document.getElementById("stolenHash"),
       guessLog: document.getElementById("guessLog"),
       toast: document.getElementById("toast")
     };
@@ -999,6 +1079,9 @@
       const masked = password ? "•".repeat(Math.min(password.length, 30)) : "(empty)";
       els.passwordPreview.textContent = `${masked}${password.length > 30 ? "..." : ""}`;
       els.saltPreview.textContent = `${bytesToHex(state.salt)}\niterations=${rounds.toLocaleString()}`;
+      els.stolenSalt.textContent = bytesToHex(state.salt);
+      els.stolenCost.textContent = `${rounds.toLocaleString()} iterations`;
+      els.stolenHash.textContent = "computing...";
       els.hashPreview.textContent = "computing...";
       els.currentHash.textContent = "computing...";
       els.mutatedHash.textContent = "computing...";
@@ -1014,6 +1097,7 @@
       state.hashHex = pbkdf;
       state.mutatedHex = mutated;
       els.hashPreview.textContent = displayHash(pbkdf);
+      els.stolenHash.textContent = displayHash(pbkdf);
       els.currentHash.textContent = displayHash(pbkdf);
       els.mutatedHash.textContent = displayHash(mutated);
       renderHashStream(pbkdf);
@@ -1062,6 +1146,7 @@
       els.viewShort.classList.toggle("active", view === "short");
       els.viewFull.classList.toggle("active", view === "full");
       els.hashPreview.textContent = displayHash(state.hashHex);
+      els.stolenHash.textContent = displayHash(state.hashHex);
       els.currentHash.textContent = displayHash(state.hashHex);
       els.mutatedHash.textContent = displayHash(state.mutatedHex);
     }
@@ -1114,3 +1199,4 @@
   </script>
 </body>
 </html>
+
