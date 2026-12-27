@@ -734,7 +734,7 @@
             </div>
             <div class="stat">
               <b>PBKDF2 Cost</b>
-              <span id="costStat">100,000</span>
+              <span id="costStat">600,000</span>
             </div>
             <div class="stat">
               <b>Demo Guess Budget</b>
@@ -743,9 +743,10 @@
           </div>
 
           <label>
-            Deliberate slowness
-            <input id="roundsInput" type="range" min="1000" max="200000" step="1000" value="100000">
+            Deliberate slowness (OWASP baseline: 600,000 iterations)
+            <input id="roundsInput" type="range" min="10000" max="600000" step="10000" value="600000">
           </label>
+          <p class="small" style="margin: -6px 0 0;">OWASP recommends 600,000 iterations for PBKDF2-HMAC-SHA-256. Lower the slider to compare weaker settings or speed up the browser attack simulation.</p>
 
           <div class="button-row">
             <button id="newSalt" class="secondary" type="button">New Salt</button>
@@ -850,7 +851,9 @@
 
   <div id="toast" class="toast" role="status"></div>
 
-  <script>
+  <script type="module">
+    import { estimatePool, evaluatePasswordStrength, strengthFromBits } from "./strength.js";
+
     const state = {
       salt: crypto.getRandomValues(new Uint8Array(16)),
       view: "short",
@@ -945,15 +948,6 @@
       return value.slice(0, -1) + replacement;
     }
 
-    function estimatePool(password) {
-      let pool = 0;
-      if (/[a-z]/.test(password)) pool += 26;
-      if (/[A-Z]/.test(password)) pool += 26;
-      if (/[0-9]/.test(password)) pool += 10;
-      if (/[^a-zA-Z0-9]/.test(password)) pool += 33;
-      return pool || 1;
-    }
-
     function formatLarge(num) {
       if (!Number.isFinite(num)) return "astronomical";
       if (num < 1000) return Math.round(num).toLocaleString();
@@ -970,26 +964,6 @@
       return `${value.toFixed(value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${units[unit]}`;
     }
 
-    function entropyBits(password) {
-      const pool = estimatePool(password);
-      const roughBits = Math.log2(pool) * password.length;
-      const lower = password.toLowerCase();
-      if (!password) return 0;
-      if (commonGuesses.includes(lower)) return Math.min(roughBits, 18);
-      if (/(password|qwerty|letmein|welcome|admin|secret|iloveyou)/.test(lower)) return Math.min(roughBits, 24);
-      if (/^(.)\1+$/.test(password)) return Math.min(roughBits, 16);
-      if (/^(123456789|123456|abcdef|abc123)/.test(lower)) return Math.min(roughBits, 22);
-      return roughBits;
-    }
-
-    function strengthFromBits(bits) {
-      if (bits < 28) return { label: "Very guessable", color: "var(--red)", pct: 18 };
-      if (bits < 45) return { label: "Weak against offline guessing", color: "var(--amber)", pct: 38 };
-      if (bits < 65) return { label: "Reasonable", color: "var(--teal)", pct: 62 };
-      if (bits < 90) return { label: "Strong", color: "var(--green)", pct: 82 };
-      return { label: "Very strong", color: "var(--green)", pct: 100 };
-    }
-
     function displayHash(hex) {
       if (state.view === "full") return hex;
       return `${hex.slice(0, 24)}...${hex.slice(-12)}`;
@@ -997,15 +971,15 @@
 
     function updateStrength(password) {
       const pool = estimatePool(password);
-      const roughBits = Math.log2(pool) * password.length;
-      const bits = entropyBits(password);
+      const { bits, reason, isPatternShortcut } = evaluatePasswordStrength(password);
       const strength = strengthFromBits(bits);
-      const guesses = password.length ? Math.pow(pool, password.length) : 0;
-      const patternShortcut = password.length && bits < roughBits - 10;
+      const effectiveGuesses = password.length ? Math.pow(2, bits) : 0;
       els.lengthStat.textContent = `${password.length} characters`;
       els.poolStat.textContent = `${pool} symbols`;
       els.searchSpace.textContent = password.length
-        ? patternShortcut ? "common-pattern shortcut" : `${formatLarge(guesses)} possible guesses`
+        ? isPatternShortcut && reason
+          ? `${reason} (~${formatLarge(effectiveGuesses)} guesses)`
+          : `${formatLarge(effectiveGuesses)} possible guesses`
         : "No secret yet";
       els.strengthLabel.textContent = `${strength.label} · about ${Math.max(0, Math.round(bits))} bits`;
       els.strengthFill.style.width = `${strength.pct}%`;
